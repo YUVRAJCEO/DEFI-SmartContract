@@ -1,0 +1,10 @@
+.env
+.DS_Store
+.qodo/
+__pycache__/
+*.pyc
+node_modules/
+.next/
+artifacts/
+.pytest_cache/
+.venv/

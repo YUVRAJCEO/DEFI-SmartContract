@@ -1,0 +1,28 @@
+name: ci
+on: [push, pull_request]
+permissions: { contents: read, security-events: write }
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: cd backend && pip install -e ".[dev]" pip-audit bandit
+      - run: cd backend && ruff check .
+      - run: cd backend && pytest -q
+      - run: cd backend && bandit -r app -q
+      - run: cd backend && pip-audit
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+  semgrep:
+    runs-on: ubuntu-latest
+    container: { image: semgrep/semgrep }
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config auto --error

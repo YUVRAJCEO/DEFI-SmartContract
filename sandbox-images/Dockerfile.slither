@@ -1,0 +1,11 @@
+# UNVERIFIED TEMPLATE: pip-installs Slither + solc-select and pre-installs solc versions into /opt/solc-home.
+ARG PYTHON_IMAGE=python:3.12-slim
+FROM ${PYTHON_IMAGE}
+ARG VERSION
+ARG SOLC_VERSIONS="0.8.20"
+ENV HOME=/opt/solc-home
+RUN test -n "$VERSION" && pip install --no-cache-dir "slither-analyzer==${VERSION}" solc-select \
+ && for v in ${SOLC_VERSIONS}; do solc-select install $v; done \
+ && chmod -R a+rX /opt/solc-home
+USER 65534:65534
+ENTRYPOINT []

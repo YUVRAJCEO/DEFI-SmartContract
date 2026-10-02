@@ -1,0 +1,13 @@
+# UNVERIFIED TEMPLATE: build and test this on your own machine before relying on it.
+# Requirements for the verification stage:
+#   * `forge` on PATH, runnable as uid 65534 with a READ-ONLY root filesystem
+#   * every solc version your target projects need is PRE-INSTALLED under $HOME (/opt/foundry-home),
+#     because the sandbox has no network (forge runs with --offline)
+ARG VERSION
+FROM ghcr.io/foundry-rs/foundry:${VERSION}
+USER root
+RUN mkdir -p /opt/foundry-home && chmod -R a+rX /opt/foundry-home
+# TODO: pre-install solc versions into /opt/foundry-home/.svm at build time, e.g. by compiling a scratch
+# project pinned to each version with HOME=/opt/foundry-home, then chmod -R a+rX.
+USER 65534:65534
+ENTRYPOINT []

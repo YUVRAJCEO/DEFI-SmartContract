@@ -1,0 +1,10 @@
+# Generic pip-installed engine (semgrep | bandit | checkov). Build args are required.
+ARG PYTHON_IMAGE=python:3.12-slim
+FROM ${PYTHON_IMAGE}
+ARG ENGINE
+ARG VERSION
+RUN test -n "$ENGINE" && test -n "$VERSION" && pip install --no-cache-dir "${ENGINE}==${VERSION}"
+# Semgrep only: bake a rules checkout into /opt/rules at build time (network is available at BUILD, not run).
+# COPY rules/ /opt/rules/
+USER 65534:65534
+ENTRYPOINT []

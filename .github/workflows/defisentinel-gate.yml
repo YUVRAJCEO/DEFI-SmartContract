@@ -1,0 +1,27 @@
+# Example consumer workflow: a project being scanned BY DeFiSentinel wires this into its own CI.
+# Requires repo secrets DEFISENTINEL_URL, DEFISENTINEL_TOKEN and a way to get project.zip (e.g. git archive).
+name: defisentinel-gate
+on: [pull_request]
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git archive --format=zip -o project.zip HEAD
+      - name: Upload for scan
+        id: upload
+        run: |
+          SCAN_ID=$(curl -sf -X POST "$DEFISENTINEL_URL/api/v1/projects/$PROJECT_ID/scans" \
+            -H "Authorization: Bearer $DEFISENTINEL_TOKEN" -F file=@project.zip | python3 -c "import json,sys;print(json.load(sys.stdin)['id'])")
+          echo "scan_id=$SCAN_ID" >> "$GITHUB_OUTPUT"
+        env:
+          DEFISENTINEL_URL: ${{ secrets.DEFISENTINEL_URL }}
+          DEFISENTINEL_TOKEN: ${{ secrets.DEFISENTINEL_TOKEN }}
+          PROJECT_ID: ${{ vars.DEFISENTINEL_PROJECT_ID }}
+      - name: Wait for policy decision
+        run: |
+          python3 scripts/policy_gate.py --api-url "$DEFISENTINEL_URL" --token "$DEFISENTINEL_TOKEN" \
+            --scan-id "${{ steps.upload.outputs.scan_id }}"
+        env:
+          DEFISENTINEL_URL: ${{ secrets.DEFISENTINEL_URL }}
+          DEFISENTINEL_TOKEN: ${{ secrets.DEFISENTINEL_TOKEN }}

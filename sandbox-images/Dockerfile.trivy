@@ -1,0 +1,5 @@
+# Bake the vulnerability DB at build time so scans can run with --skip-db-update --offline-scan.
+ARG VERSION
+FROM aquasec/trivy:${VERSION}
+RUN trivy image --download-db-only && trivy image --download-java-db-only || true
+USER 65534:65534

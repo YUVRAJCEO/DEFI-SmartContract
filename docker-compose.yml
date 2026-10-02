@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: sentinel, POSTGRES_PASSWORD: sentinel, POSTGRES_DB: sentinel }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U sentinel"], interval: 5s, retries: 10 }
+  redis:
+    image: redis:7-alpine
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://sentinel:sentinel@db:5432/sentinel
+      REDIS_URL: redis://redis:6379/0
+    ports: ["8000:8000"]
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+    volumes: [artifacts:/srv/artifacts]
+  worker:
+    # Phase 2 will move real analyzers into a separate sandboxed worker with NO db/cloud credentials.
+    build: ./backend
+    command: celery -A app.workers.celery_app.celery worker --loglevel=info --concurrency=2
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://sentinel:sentinel@db:5432/sentinel
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [api]
+    volumes: [artifacts:/srv/artifacts]
+    # Worker hardening. NEVER mount /var/run/docker.sock here. Engines that run project-influenced
+    # code go through app/services/sandbox.py on a separate, credential-free runner (later phase).
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=2g"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  web:
+    build: ./frontend
+    environment: { NEXT_PUBLIC_API_URL: "http://localhost:8000" }
+    ports: ["3000:3000"]
+volumes: { pgdata: {}, artifacts: {} }
