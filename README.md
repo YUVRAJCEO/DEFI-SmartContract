@@ -1,33 +1,55 @@
 # DEFI-SmartContract
 
-DeFiSentinel is an AI-assisted smart contract and DeFi security platform built to detect, verify, correlate, prioritize, and explain vulnerability risk before a protocol ships.
+DeFiSentinel is an AI-assisted security platform for smart contracts and DeFi protocols. It is designed to detect vulnerabilities, verify exploitability, correlate findings into attack paths, prioritize risk, and enforce policy before a protocol ships.
 
-This repository contains the local product dashboard, FastAPI backend, Docker-based stack, and security workflow tooling for a real DeFi security demo.
+This repository includes the backend security engine, local Docker stack, and a product-style dashboard built to showcase the system in a browser.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12" />
+  <img src="https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose" />
+</p>
 
 ---
 
-## Demo status
+## Why this project exists
 
-The project is set up for a local product demo:
+DeFi protocols move quickly, but security is often bolted on too late. DeFiSentinel was built to tighten that loop:
+
+- ingest a protocol or smart contract bundle
+- profile the project and detect likely risk areas
+- run targeted security checks
+- verify exploitable behavior in a controlled environment
+- correlate findings into higher-order attack paths
+- prioritize the most relevant issues
+- make policy decisions with clear traceability
+
+---
+
+## Product demo
+
+The app is set up for a local product demo and is designed to feel like a real security console.
 
 - Frontend dashboard: http://localhost:3000
 - API: http://localhost:8000
 - Health endpoint: http://localhost:8000/healthz
+- Swagger docs: http://localhost:8000/docs
 
-The frontend includes:
+The dashboard currently includes:
 
-- project intake / upload flow
-- security posture summary
+- project intake / upload panel
+- security posture overview
 - scan history
 - findings table
-- policy and risk visibility
-- system health status
+- risk and policy visibility
+- monitor-style health status
 
 ---
 
 ## Quick start
 
-Create the environment values, then start the full stack with Docker Compose:
+Create the local environment file and start the stack:
 
 ```bash
 cp .env.example .env
@@ -36,12 +58,12 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Then open:
+Then open the app:
 
 - http://localhost:3000 for the dashboard
-- http://localhost:8000/docs for the FastAPI docs
+- http://localhost:8000/docs for the API docs
 
-If you want to run the backend tests directly:
+For backend-only development:
 
 ```bash
 cd backend
@@ -55,49 +77,48 @@ pytest -q
 
 ## Architecture overview
 
-The platform combines these layers:
+The project combines multiple layers that reflect a real audit workflow:
 
-- frontend/ — Next.js dashboard for product presentation and project overview
-- backend/app/ — FastAPI application, auth, tenant logic, models, scan workflow, findings, and policy
-- backend/app/services/ — analysis, profiling, verification, risk, and sandbox orchestration
-- backend/app/findings/ — normalized findings schema and adapters
-- backend/app/intelligence/ — risk, attack paths, gaps, and correlations
-- backend/app/ml/ — priority models and anomaly logic
-- sandbox-images/ — Docker images for isolated scanner execution
-- examples/vulnerable-vault/ — vulnerable sample project for end-to-end demonstration
+- frontend/ — Next.js dashboard for product presentation and monitoring
+- backend/app/ — FastAPI backend with auth, tenant context, models, scan workflow, findings, and policy
+- backend/app/services/ — analysis, profiling, verification, risk scoring, and sandbox orchestration
+- backend/app/findings/ — normalized finding schema and engine adapters
+- backend/app/intelligence/ — attack paths, gaps, correlations, and risk logic
+- backend/app/ml/ — anomaly and priority-model logic
+- sandbox-images/ — isolated execution environments for scanners and security checks
+- examples/vulnerable-vault/ — intentionally vulnerable sample project used for demonstration
 
 ---
 
-## Current capabilities
+## Key capabilities
 
 ### Security workflow
 
 - secure ZIP ingestion and quarantine
-- project profile extraction
-- scan pipeline states using SQLAlchemy-backed workflow records
-- normalized findings model with severity and evidence tracking
-- risk and policy evaluation stages
-- API endpoints for scan, findings, and policy access
+- project profiling and ecosystem detection
+- scan lifecycle tracking with SQLAlchemy-backed states
+- normalized findings model with severity, confidence, and evidence metadata
+- policy-aware evaluation and risk triage
+- API endpoints for scan, findings, and decision access
 
-### Smart-contract focus
+### Smart contract focus
 
-- Solidity-oriented detection logic and scanning flow
-- verification patterns for exploitability and vulnerable logic checks
-- evidence-backed scoring and policy outcomes
+- Solidity-oriented detection logic and workflow handling
+- exploit verification patterns for vulnerable logic
+- evidence-based scoring and verification workflow
 
 ### Product features
 
-- responsive dashboard UI for a security product demo
-- project intake panel
-- health and posture monitoring
-- recent scans and findings views
-- modern presentation suitable for demos and stakeholder reviews
+- clean security dashboard UI
+- project upload experience
+- findings and scan aggregation views
+- responses shaped for product demos and stakeholder review
 
 ---
 
 ## Local stack
 
-The repo includes a Docker Compose stack for local development:
+This repo includes a local Docker Compose stack:
 
 ```bash
 docker compose ps
@@ -105,7 +126,7 @@ docker compose logs -f web
 docker compose logs -f api
 ```
 
-Services include:
+Included services:
 
 - Postgres
 - Redis
@@ -115,7 +136,7 @@ Services include:
 
 ---
 
-## Project structure
+## Repository structure
 
 ```text
 .
@@ -136,50 +157,53 @@ Services include:
 ├── .env.example
 ├── Makefile
 ├── README.md
+├── .gitignore
 └── LICENSE
 ```
 
 ---
 
-## Verification and status
+## Verification
 
-The current setup was validated with the following checks:
+The current frontend build was validated successfully:
 
 ```bash
 cd frontend && npm run build
 ```
 
-This completed successfully with a production Next.js build.
+This completed with a successful production build for the Next.js dashboard.
 
-For running the stack:
+The Docker stack can be rebuilt with:
 
 ```bash
 docker compose up -d --build
 ```
 
-The app is intended to be run locally and showcased in a browser for demo and product presentation.
-
 ---
 
 ## Roadmap
 
-Planned next steps:
+Planned improvements for the next phase:
 
 1. connect the dashboard to real backend project and scan APIs
-2. add auth/session-backed project flows
-3. wire real upload and findings drill-down to backend data
-4. extend the platform with richer policy and reporting views
+2. add authenticated project lifecycle flows
+3. wire upload and findings drill-down to live backend data
+4. improve policy visualization and reporting
 5. prepare production deployment and CI/CD hardening
 
 ---
 
 ## Documentation
 
-Additional project documentation lives in the docs folder:
+Additional product and architecture notes are available in the docs section:
 
 - API reference
-- data model documents
 - threat model
+- data model
 - backlog and architecture decisions
 
-This README is intentionally focused on getting the project running locally and presenting the platform clearly for demo and collaboration.
+---
+
+## License
+
+This project is provided for educational and demo purposes. Please review the repository license before production use or redistribution.
